@@ -72,6 +72,8 @@ if not IS_QT6_SUPPORTED:
         ListView_Movement = qtw.QListView
 
         SortOrder = qtc.Qt
+        StyleState = qtw.QStyle
+        ComplexControl = qtw.QStyle
 
         class DockWidgetArea:
             names = {
@@ -178,6 +180,8 @@ if IS_QT6_SUPPORTED:
         ListView_Movement = qtw.QListView.Movement
 
         SortOrder = qtc.Qt.SortOrder
+        StyleState = qtw.QStyle.StateFlag
+        ComplexControl = qtw.QStyle.ComplexControl
 
         @staticmethod
         def get_event_pos(event: qtg.QMouseEvent | qtg.QDropEvent):
