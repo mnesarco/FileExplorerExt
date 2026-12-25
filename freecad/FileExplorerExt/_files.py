@@ -9,7 +9,7 @@ FileExplorerExt: File utils.
 import os
 import re
 import shutil
-import subprocess
+import subprocess  # nosec
 import sys
 from pathlib import Path
 from typing import cast
@@ -145,9 +145,10 @@ def show_in_folder(path: str) -> None:
     """Reveal a file in the platform file manager when it is supported."""
     target = Path(path)
     if sys.platform == "win32":
-        subprocess.Popen(["explorer", f"/select,{target}"])
+        explorer = Path(os.environ["SystemRoot"]) / "explorer.exe"
+        subprocess.Popen([str(explorer), f"/select,{target}"])  # nosec
     elif sys.platform == "darwin":
-        subprocess.Popen(["open", "-R", str(target)])
+        subprocess.Popen(["open", "-R", str(target)])  # nosec
     else:
         folder = target if target.is_dir() else target.parent
         qtg.QDesktopServices.openUrl(qtc.QUrl.fromLocalFile(str(folder)))
@@ -157,10 +158,12 @@ def open_terminal(path: str) -> None:
     """Open a terminal in path. Raises OSError when no terminal is available."""
     target = str(Path(path))
     if sys.platform == "win32":
-        subprocess.Popen(["cmd", "/K", f'cd /d "{target}"'])
+        # cwd instead of "cd": cmd would parse the folder name as command text.
+        cmd = Path(os.environ["SystemRoot"]) / "System32" / "cmd.exe"
+        subprocess.Popen([str(cmd)], cwd=target)  # nosec
         return
     if sys.platform == "darwin":
-        subprocess.Popen(["open", "-a", "Terminal", target])
+        subprocess.Popen(["open", "-a", "Terminal", target])  # nosec
         return
 
     for name in (
@@ -171,7 +174,7 @@ def open_terminal(path: str) -> None:
         "xterm",
     ):
         if exe := shutil.which(name):
-            subprocess.Popen([exe], cwd=target)
+            subprocess.Popen([exe], cwd=target)  # nosec
             return
     msg = "No terminal emulator found"
     raise OSError(msg)
